@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KOL雷达 · {{领域}}专家网络作战图</title>
+<style>
+  :root {
+    --navy: #0F3E7E; --blue: #1A73E8; --light: #EEF3FA;
+    --up: #C62828; --down: #2E7D32; --gray: #6B7280; --bg: #F8FAFC;
+    --card: #FFFFFF; --border: #E2E8F0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: var(--bg); color: #1A202C; line-height: 1.7; }
+
+  .cover { background: linear-gradient(135deg, var(--navy) 0%, #1A5BB8 60%, var(--blue) 100%); color: #fff; padding: 56px 40px 48px; }
+  .cover .tag { display: inline-block; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); border-radius: 20px; padding: 3px 14px; font-size: 13px; letter-spacing: 2px; margin-bottom: 18px; }
+  .cover h1 { font-size: 34px; letter-spacing: 1px; margin-bottom: 10px; }
+  .cover .sub { font-size: 15px; opacity: .85; margin-bottom: 28px; }
+  .cover .meta { display: flex; gap: 28px; flex-wrap: wrap; font-size: 13.5px; }
+  .cover .meta span { background: rgba(255,255,255,.12); padding: 6px 14px; border-radius: 8px; }
+  .cover .meta b { color: #FFE082; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 24px 60px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(15,62,126,.06); }
+  .kpi .label { font-size: 13px; color: var(--gray); margin-bottom: 4px; }
+  .kpi .value { font-size: 30px; font-weight: 700; color: var(--navy); }
+  .kpi .value.up { color: var(--up); }
+  .kpi .value.down { color: var(--down); }
+  .kpi .hint { font-size: 12px; color: var(--gray); margin-top: 4px; }
+
+  h2 { font-size: 22px; color: var(--navy); border-left: 8px solid var(--blue); padding-left: 14px; margin: 40px 0 18px; }
+  h3 { font-size: 17px; color: #1A3A66; margin: 24px 0 10px; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-bottom: 16px; }
+  .card .note { font-size: 12.5px; color: var(--gray); }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 8px; overflow: hidden; font-size: 13.5px; }
+  th { background: var(--navy); color: #fff; padding: 9px 12px; text-align: left; font-weight: 600; white-space: nowrap; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #FAFBFD; }
+  tr:hover td { background: var(--light); }
+  .tbl-wrap { overflow-x: auto; margin-bottom: 16px; border-radius: 8px; border: 1px solid var(--border); }
+
+  .tier { display: inline-block; border-radius: 4px; font-size: 12px; font-weight: 600; padding: 1px 8px; white-space: nowrap; }
+  .tier.t1 { background: #FDE7E9; color: #B71C1C; }
+  .tier.t2 { background: #FFF3E0; color: #E65100; }
+  .tier.t3 { background: #E8F5E9; color: #1B5E20; }
+  .tier.rs { background: #EDE7F6; color: #4527A0; }
+
+  .matrix { display: grid; grid-template-columns: 90px repeat(4, 1fr); gap: 4px; font-size: 13px; max-width: 720px; }
+  .matrix .cell { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 10px 8px; text-align: center; }
+  .matrix .head { background: var(--navy); color: #fff; font-weight: 600; }
+  .matrix .lv1 { background: #FFF8E1; color: #8D6E00; }
+  .matrix .lv2 { background: #E3F2FD; color: #1565C0; }
+  .matrix .lv3 { background: #E8F5E9; color: #2E7D32; }
+  .matrix .lv4 { background: #0F3E7E; color: #fff; }
+
+  .bar-chart { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
+  .bar-chart .name { width: 120px; text-align: right; color: #374151; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-chart .track { flex: 1; background: #EEF2F7; border-radius: 4px; height: 18px; position: relative; }
+  .bar-chart .fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--blue), var(--navy)); }
+  .bar-chart .fill.opp { background: linear-gradient(90deg, #EF5350, #B71C1C); }
+  .bar-chart .num { width: 46px; font-weight: 600; color: var(--navy); }
+
+  .legend { display: flex; gap: 18px; font-size: 12.5px; color: var(--gray); margin: 8px 0 14px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  .callout { border-left: 5px solid var(--blue); background: var(--light); border-radius: 0 10px 10px 0; padding: 14px 18px; margin: 14px 0; font-size: 14px; }
+  .callout.warn { border-color: #E65100; background: #FFF3E0; }
+  .callout b { color: var(--navy); }
+
+  .footer { text-align: center; color: var(--gray); font-size: 12px; padding: 30px 0 10px; border-top: 1px solid var(--border); margin-top: 40px; }
+
+  .action-table td:first-child { font-weight: 600; color: var(--navy); white-space: nowrap; }
+  .pill { display: inline-block; background: var(--light); color: var(--navy); border-radius: 12px; padding: 1px 10px; font-size: 12px; margin: 0 3px 3px 0; }
+
+  @media (max-width: 720px) {
+    .cover h1 { font-size: 26px; }
+    .wrap { padding: 20px 14px 40px; }
+    .kpi .value { font-size: 24px; }
+  }
+  @media print {
+    .cover { background: var(--navy) !important; -webkit-print-color-adjust: exact; }
+    .card, table { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ 封面区 ═══════════ -->
+<div class="cover">
+  <div class="tag">KOL 雷达 · 专家网络作战图</div>
+  <h1>{{治疗领域}} KOL 格局与Engagement策略</h1>
+  <div class="sub">{{竞品对照设定：本品 vs {{竞品A}} vs {{竞品B}}}}｜分析窗口：{{起}}—{{止}}</div>
+  <div class="meta">
+    <span>入池专家 <b>{{N}}</b> 位</span>
+    <span>T1 全国级 <b>{{n1}}</b> 位</span>
+    <span>桥接节点 <b>{{nb}}</b> 位</span>
+    <span>明日之星 <b>{{nr}}</b> 位</span>
+    <span>生成日期 <b>{{date}}</b></span>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ═══════════ 执行摘要 ═══════════ -->
+<h2>一、执行摘要</h2>
+<div class="card">
+  <p><b>格局定性：</b>{{一句话概括本领域 KOL 网络结构（如"双核心寡头型，圈层固化度高"）}}</p>
+  <div class="callout"><b>关键发现 1：</b>{{桥接节点/结构性发现}}</div>
+  <div class="callout"><b>关键发现 2：</b>{{未饱和机会区}}</div>
+  <div class="callout"><b>关键发现 3：</b>{{我方 vs 竞品结构对比}}</div>
+  <p class="note" style="margin-top:10px">数据性质：全部来自公开渠道（学会任职/指南/试验登记/发表/会议日程）；脱敏代号对应表另存内部版。</p>
+</div>
+
+<!-- ═══════════ KPI ═══════════ -->
+<div class="kpi-row">
+  <div class="kpi"><div class="label">识别 KOL 总数</div><div class="value">{{N}}</div><div class="hint">五源交叉验证</div></div>
+  <div class="kpi"><div class="label">我方核心绑定</div><div class="value up">{{own}}</div><div class="hint">支持度≥首选 且 关系≥伙伴</div></div>
+  <div class="kpi"><div class="label">竞品 A 绑定</div><div class="value down">{{compA}}</div><div class="hint">独占/双绑口径</div></div>
+  <div class="kpi"><div class="label">未开发机会池</div><div class="value">{{pool}}</div><div class="hint">双方均无深度绑定</div></div>
+</div>
+
+<!-- ═══════════ 分层画像 ═══════════ -->
+<h2>二、KOL 分层与画像</h2>
+
+<h3>2.1 双轨影响力榜</h3>
+<div class="tbl-wrap"><table>
+  <tr><th>代号</th><th>机构·科室</th><th>层级</th><th>科学影响力分</th><th>临床采纳分</th><th>我方支持度</th><th>竞品关联</th><th>备注</th></tr>
+  <!-- 每行一个 KOL；层级用 tier 徽章；支持度四态；竞品三态（独占/双绑/潜力） -->
+  <tr><td>K-A01</td><td>示例：某国家级医院·{{科室}}</td><td><span class="tier t1">T1</span></td><td>4.6</td><td>3.8</td><td>首选</td><td>双绑</td><td>指南编委</td></tr>
+  <tr><td>K-A02</td><td>…</td><td><span class="tier rs">Rising</span></td><td>2.9</td><td>3.3</td><td>使用</td><td>潜力</td><td>国自然+青年副主委</td></tr>
+</table></div>
+<p class="note">两轨分开排序：科学影响力传播观念，临床采纳影响力改变处方。评分锚点见方法论附档。</p>
+
+<h3>2.2 支持度×关系矩阵</h3>
+<div class="card">
+  <div class="matrix">
+    <div class="cell head"></div><div class="cell head">知道</div><div class="cell head">使用</div><div class="cell head">首选</div><div class="cell head">代言</div>
+    <div class="cell head">一般</div><div class="cell lv1">休眠 {{n}}</div><div class="cell lv1">观察 {{n}}</div><div class="cell lv1">维系 {{n}}</div><div class="cell lv2">巩固 {{n}}</div>
+    <div class="cell head">接纳</div><div class="cell lv1">观察 {{n}}</div><div class="cell lv2">发展 {{n}}</div><div class="cell lv2">强化 {{n}}</div><div class="cell lv3">深化 {{n}}</div>
+    <div class="cell head">伙伴</div><div class="cell lv2">培养 {{n}}</div><div class="cell lv2">转化 {{n}}</div><div class="cell lv3">核心 {{n}}</div><div class="cell lv4">同盟 {{n}}</div>
+    <div class="cell head">联盟</div><div class="cell lv2">策略 {{n}}</div><div class="cell lv3">优先 {{n}}</div><div class="cell lv4">核心 {{n}}</div><div class="cell lv4">战略 {{n}}</div>
+  </div>
+  <p class="note" style="margin-top:10px">右下深色区=战略核心（优先投入）；右上区=高支持但关系浅（补关系或防策反）；左下区=低优先维护。</p>
+</div>
+
+<!-- ═══════════ 网络结构 ═══════════ -->
+<h2>三、网络结构与桥接节点</h2>
+
+<h3>3.1 覆盖对比</h3>
+<div class="card">
+  <div class="legend"><span><i style="background:#1A73E8"></i>我方绑定</span><span><i style="background:#B71C1C"></i>竞品A绑定</span><span><i style="background:#9E9E9E"></i>未绑定</span></div>
+  <!-- 用横向条形图（div 实现）对比：各层纂数量 -->
+  <div class="bar-chart"><div class="name">T1 全国级</div><div class="track"><div class="fill" style="width:{{w}}%"></div></div><div class="num">{{n}}</div></div>
+  <div class="bar-chart"><div class="name">T2 区域级</div><div class="track"><div class="fill opp" style="width:{{w}}%"></div></div><div class="num">{{n}}</div></div>
+  <div class="bar-chart"><div class="name">明日之星</div><div class="track"><div class="fill" style="width:{{w}}%"></div></div><div class="num">{{n}}</div></div>
+</div>
+
+<h3>3.2 关键节点（中心度 Top）</h3>
+<div class="tbl-wrap"><table>
+  <tr><th>代号</th><th>度中心性</th><th>中介中心性</th><th>特征向量</th><th>角色</th><th>战略含义</th></tr>
+  <tr><td>K-B07</td><td>高</td><td>极高</td><td>中</td><td>桥接节点</td><td>连接{{社群X}}与{{社群Y}}，跨圈层传播必争</td></tr>
+</table></div>
+<p class="note">中心度按网络位置估算，基于合著/共试验/学会重叠构建关系边。</p>
+
+<!-- ═══════════ 竞品对标 ═══════════ -->
+<h2>四、竞品 KOL 策略对标</h2>
+<div class="tbl-wrap"><table>
+  <tr><th>维度</th><th>我方</th><th>竞品A</th><th>竞品B</th></tr>
+  <tr><td>策略类型</td><td>{{如：深耕型}}</td><td>{{如：联盟式}}</td><td>{{…}}</td></tr>
+  <tr><td>T1 覆盖数</td><td>{{n}}</td><td>{{n}}</td><td>{{n}}</td></tr>
+  <tr><td>独占比</td><td>{{%}}</td><td>{{%}}</td><td>{{%}}</td></tr>
+  <tr><td>领域重心</td><td>{{科室}}</td><td>{{科室}}</td><td>{{科室}}</td></tr>
+  <tr><td>打法特征</td><td>{{卫星会+指南}}</td><td>{{研究合作绑定}}</td><td>{{…}}</td></tr>
+</table></div>
+
+<!-- ═══════════ 行动方案 ═══════════ -->
+<h2>五、机会与 Engagement 行动方案</h2>
+
+<h3>5.1 机会池（按星级排序）</h3>
+<div class="tbl-wrap"><table>
+  <tr><th>代号/群体</th><th>层级</th><th>机会类型</th><th>机会等级</th><th>依据</th></tr>
+  <tr><td>K-C12 等 {{n}} 位</td><td>T2</td><td>双方无绑定+科学影响力上升</td><td>★★★</td><td>2025 新任省级副主委，未见于双方讲者名单</td></tr>
+</table></div>
+
+<h3>5.2 分季度行动清单（五行计划法）</h3>
+<div class="tbl-wrap"><table class="action-table">
+  <tr><th>目标</th><th>科学问题</th><th>专家与理由</th><th>互动形式</th><th>边界</th><th>洞察去向</th></tr>
+  <tr><td>Q1</td><td>{{一句话问题}}</td><td>{{代号+理由}}</td><td>{{形式}}</td><td>{{不含推广}}</td><td>{{谁用+时限}}</td></tr>
+</table></div>
+
+<h3>5.3 分层资源框架</h3>
+<div class="card">
+  <span class="pill">T1：总监直接维护·季度深谈·顾问会/指南合作</span>
+  <span class="pill">T2：MSL/产品经理·月度·区域顾问会/研究合作</span>
+  <span class="pill">T3：区域协同·按需·活动邀约</span>
+  <span class="pill">Rising Star：MSL 培育·高频轻量·方法讨论/合作发表</span>
+  <p class="note" style="margin-top:8px">费用框架按层级与 FMV 原则设定，此处只列资源配置逻辑，具体预算另附。</p>
+</div>
+
+<!-- ═══════════ 合规声明 ═══════════ -->
+<h2>六、数据质量与合规声明</h2>
+<div class="card">
+  <ul style="padding-left:20px; font-size:13.5px; color:#374151">
+    <li>数据源：{{列举实际使用的公开渠道}}；数据窗口 {{起}}—{{止}}</li>
+    <li>降级项：{{h-index 为估计值等，逐项列出}}</li>
+    <li>推断项：{{竞品策略类型等为公开证据推断，非内部信息}}</li>
+    <li>本报告不含处方数据；KOL 选择与分级不依据处方量（合规红线）</li>
+    <li>脱敏代号：对外版仅用代号；姓名对照表存内部版</li>
+  </ul>
+  <div class="callout warn" style="margin-bottom:0"><b>使用范围：</b>本报告仅供企业内部市场/医学决策参考，不得用于对外宣传、监管材料或投资者沟通。</div>
+</div>
+
+<div class="footer">KOL雷达 v1.0 ｜ 由郭跃峰 KOL 管理体系 × 行业公开方法论融合生成 ｜ {{date}}</div>
+</div>
+</body>
+</html>
